@@ -30,25 +30,50 @@
         --tone-peach: #fbe9da;
         --tone-blush: #f9e1ec;
         --radius: 20px;
+        /* Altura do cabeçalho fixo — valor inicial estimado, corrigido
+           via JS conforme a altura real (muda no celular/tablet quando
+           o player quebra para a linha de baixo). */
+        --header-h: 84px;
       }
+      @media (max-width: 1020px) { :root { --header-h: 138px; } }
+      @media (max-width: 480px) { :root { --header-h: 128px; } }
       * { box-sizing: border-box; }
-      html { scroll-behavior: smooth; }
+      html {
+        scroll-behavior: smooth;
+        /* Ao clicar num link do menu, a seção para abaixo do cabeçalho
+           fixo em vez de ficar escondida atrás dele */
+        scroll-padding-top: calc(var(--header-h) + 14px);
+      }
       body {
         margin: 0;
+        /* Reserva o espaço do cabeçalho fixo para nenhum card ou
+           conteúdo do topo ficar cortado/escondido atrás dele */
+        padding-top: var(--header-h);
         font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
         color: var(--ink);
         background: var(--white);
         line-height: 1.6;
         -webkit-font-smoothing: antialiased;
       }
+      /* Qualquer destino de âncora também respeita o cabeçalho fixo */
+      #inicio, #sobre, #numeros, #videos, #redes, #contato,
+      section[id], div[id] {
+        scroll-margin-top: calc(var(--header-h) + 14px);
+      }
       img { display: block; max-width: 100%; }
       a { color: inherit; }
       .wrap { width: min(1160px, 100% - 2.5rem); margin-inline: auto; }
 
-      /* ---------- Nav ---------- */
+      /* ---------- Nav (cabeçalho sempre visível) ---------- */
       .nav {
-        position: sticky; top: 0; z-index: 50;
-        background: rgba(255,255,255,.92);
+        /* Fixo (não sticky): sticky dependia do fluxo da página e o
+           cabeçalho sumia em alguns navegadores/webviews ao rolar.
+           Fixo garante que ele fique sempre visível em qualquer
+           ponto do site, em celular, tablet e computador. */
+        position: fixed; top: 0; left: 0; right: 0; width: 100%;
+        z-index: 1000;
+        background: rgba(255,255,255,.96);
+        -webkit-backdrop-filter: blur(10px);
         backdrop-filter: blur(10px);
         border-bottom: 1px solid var(--line);
       }
@@ -798,8 +823,34 @@
           items.forEach(function (el) { io.observe(el); });
         }
 
-        // Sombra na navegação e parallax leve nas fotos
+        // Cabeçalho fixo: mantém --header-h sempre igual à altura real
+        // do cabeçalho, para o conteúdo nunca ficar escondido atrás dele
+        // (a altura muda quando o layout quebra de linha no tablet/celular,
+        // quando a fonte carrega ou quando a janela gira/redimensiona).
         var nav = document.querySelector('.nav');
+        function updateHeaderHeight() {
+          if (!nav) return;
+          var h = Math.ceil(nav.getBoundingClientRect().height);
+          if (h > 0) {
+            document.documentElement.style.setProperty('--header-h', h + 'px');
+          }
+        }
+        updateHeaderHeight();
+        window.addEventListener('resize', updateHeaderHeight);
+        window.addEventListener('orientationchange', updateHeaderHeight);
+        window.addEventListener('load', updateHeaderHeight);
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(updateHeaderHeight);
+        }
+        if ('ResizeObserver' in window && nav) {
+          new ResizeObserver(updateHeaderHeight).observe(nav);
+        }
+        // Recalcula depois que as imagens do cabeçalho (logo) carregarem
+        document.querySelectorAll('.nav img').forEach(function (img) {
+          if (!img.complete) img.addEventListener('load', updateHeaderHeight);
+        });
+
+        // Sombra na navegação e parallax leve nas fotos
         var heroImg = document.querySelector('.hero-photo img');
         var bannerBg = document.querySelector('.banner img.bg');
         var ticking = false;
