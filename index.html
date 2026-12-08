@@ -24,6 +24,11 @@
         --white: #ffffff;
         --neutral-a: #faf4f1;
         --neutral-b: #f4eae5;
+        --tone-rose: #f9e8e1;
+        --tone-sand: #f5e9d7;
+        --tone-mauve: #efe3ee;
+        --tone-peach: #fbe9da;
+        --tone-blush: #f9e1ec;
         --radius: 20px;
       }
       * { box-sizing: border-box; }
@@ -145,12 +150,15 @@
       }
       .lead { color: var(--ink-soft); font-size: 1.08rem; max-width: 44rem; }
 
-      /* ---------- Fundos neutros por bloco (a partir do Sobre) ---------- */
-      #sobre { background: var(--neutral-a); }
-      .banner-band { background: var(--neutral-b); }
-      #numeros { background: var(--neutral-a); }
-      #videos { background: var(--neutral-b); }
-      #redes { background: var(--neutral-a); padding-top: clamp(1.5rem, 4vw, 2.5rem); }
+      /* ---------- Fundos em degradê por bloco (a partir do Sobre) ----------
+         Mesmo efeito do hero (branco → cor), com um tom neutro rosado
+         diferente em cada bloco. O degradê corre na horizontal e o sentido
+         alterna a cada bloco: esquerda → direita, direita → esquerda... */
+      #sobre { background: linear-gradient(90deg, var(--white) 0%, var(--tone-rose) 100%); }
+      .banner-band { background: linear-gradient(270deg, var(--tone-sand) 0%, var(--white) 100%); }
+      #numeros { background: linear-gradient(90deg, var(--white) 0%, var(--tone-mauve) 100%); }
+      #videos { background: linear-gradient(270deg, var(--tone-peach) 0%, var(--white) 100%); }
+      #redes { background: linear-gradient(90deg, var(--white) 0%, var(--tone-blush) 100%); padding-top: clamp(1.5rem, 4vw, 2.5rem); }
 
       /* ---------- Sobre ---------- */
       .sobre-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
@@ -201,7 +209,7 @@
       .banner-content p { margin: 0; max-width: 36rem; color: #ffe3ee; }
 
       /* ---------- Números ---------- */
-      .numeros { background: var(--pink-50); border-block: 1px solid var(--line); }
+      .numeros { border-block: 1px solid var(--line); }
       .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem; margin-top: 2.2rem; }
       @media (max-width: 760px) { .stats { grid-template-columns: 1fr; } }
       .stat {
