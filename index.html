@@ -932,6 +932,69 @@
           syncPlayer();
         }
 
+        // Navegação por âncoras centralizada: ao clicar numa seção,
+        // rola a página até o conteúdo ficar no centro da área visível
+        // (descontando o cabeçalho fixo), e não colado no topo.
+        // Se o bloco for mais alto que a tela (comum no celular), ele
+        // encosta logo abaixo do cabeçalho para nada ficar cortado.
+        function centeredTargetScroll(el) {
+          var headerH = nav ? Math.ceil(nav.getBoundingClientRect().height) : 0;
+          var viewportH = window.innerHeight || document.documentElement.clientHeight;
+          var visibleH = Math.max(0, viewportH - headerH);
+          // Mede o conteúdo interno (sem o respiro do padding da seção)
+          // para centralizar o que a pessoa realmente vê: título e cards.
+          var measure = el;
+          if (!el.classList.contains('contact-band')) {
+            var inner = el.querySelector(':scope > .wrap') || el.querySelector('.wrap');
+            if (inner) measure = inner;
+          }
+          var rect = measure.getBoundingClientRect();
+          var elTop = rect.top + (window.scrollY || window.pageYOffset);
+          var elH = rect.height;
+          var target;
+          if (elH >= visibleH - 8) {
+            target = elTop - headerH - 12;
+          } else {
+            target = elTop - headerH - ((visibleH - elH) / 2);
+          }
+          var maxScroll = Math.max(0, document.documentElement.scrollHeight - viewportH);
+          return Math.max(0, Math.min(target, maxScroll));
+        }
+        function scrollToCentered(el, smooth) {
+          if (!el) return;
+          // Recalcula a altura do cabeçalho antes de medir (layout pode
+          // ter mudado no celular/tablet).
+          updateHeaderHeight();
+          var top = centeredTargetScroll(el);
+          window.scrollTo({ top: top, behavior: (smooth && !reduced) ? 'smooth' : 'auto' });
+        }
+        document.querySelectorAll('a[href^="#"]').forEach(function (link) {
+          var href = link.getAttribute('href');
+          if (!href || href === '#') return;
+          link.addEventListener('click', function (e) {
+            var id = href.slice(1);
+            var target = document.getElementById(id);
+            if (!target) return;
+            e.preventDefault();
+            scrollToCentered(target, true);
+            // Atualiza a URL sem disparar o salto nativo do navegador
+            if (window.history && history.pushState) {
+              history.pushState(null, '', '#' + id);
+            } else {
+              window.location.hash = id;
+            }
+          });
+        });
+        // Se a página abrir já com uma âncora na URL, centraliza ela também
+        if (window.location.hash && window.location.hash.length > 1) {
+          var initialTarget = document.getElementById(window.location.hash.slice(1));
+          if (initialTarget) {
+            window.addEventListener('load', function () {
+              setTimeout(function () { scrollToCentered(initialTarget, false); }, 60);
+            });
+          }
+        }
+
         // Selo "AO VIVO" do TikTok: só aparece com confirmação positiva.
         // Verificação best-effort no navegador, buscando na página pública do
         // perfil o indicador de live que o próprio TikTok embute nela.
