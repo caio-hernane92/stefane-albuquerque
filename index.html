@@ -228,11 +228,14 @@
       .nav-links a.cta:hover { background: var(--pink-600); color: #fff; }
       @media (max-width: 640px) {
         .nav-links a:not(.cta) { display: none; }
+        /* Modalidades continua visível no celular, ao lado do Contato */
+        .nav-links a:not(.cta).nav-modalidades { display: inline-flex; }
       }
       @media (max-width: 480px) {
         .brand { font-size: 1.12rem; letter-spacing: .04em; }
         .brand-logo img { height: 42px; }
         .nav-links a.cta { padding: .55rem .85rem; font-size: .85rem; }
+        .nav-links a.nav-modalidades { padding: .55rem .7rem; font-size: .85rem; }
         .nav-inner { min-height: 56px; }
       }
 
@@ -591,6 +594,7 @@
           <a href="#numeros">Números</a>
           <a href="#videos">Vídeos</a>
           <a href="#redes">Redes sociais</a>
+          <a class="nav-modalidades" href="#modalidades">Modalidades</a>
           <a class="cta" href="#contato">Contato</a>
         </nav>
       </div>
