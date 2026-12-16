@@ -38,7 +38,8 @@
         --header-h: 84px;
       }
       @media (max-width: 1020px) { :root { --header-h: 138px; } }
-      @media (max-width: 480px) { :root { --header-h: 128px; } }
+      @media (max-width: 640px) { :root { --header-h: 158px; } }
+      @media (max-width: 480px) { :root { --header-h: 164px; } }
       * { box-sizing: border-box; }
       html {
         scroll-behavior: smooth;
@@ -227,16 +228,32 @@
       }
       .nav-links a.cta:hover { background: var(--pink-600); color: #fff; }
       @media (max-width: 640px) {
-        .nav-links a:not(.cta) { display: none; }
-        /* Modalidades continua visível no celular, ao lado do Contato */
-        .nav-links a:not(.cta).nav-modalidades { display: inline-flex; }
+        /* Celular (vertical): logo e player na primeira linha e TODAS as
+           opções do menu numa segunda linha abaixo, quebrando em duas
+           linhas centralizadas quando necessário — nada fica oculto. */
+        .nav-inner { justify-content: space-between; padding-block: .4rem; row-gap: .35rem; }
+        .brand-logo { order: 1; }
+        .mini-player { order: 2; margin-inline: 0; }
+        .nav-links {
+          order: 3; flex: 1 1 100%;
+          justify-content: center; gap: .15rem .2rem;
+        }
+        .nav-links a {
+          font-size: .82rem; padding: .4rem .55rem;
+          min-height: 36px; white-space: nowrap;
+        }
+        .nav-links a.cta { padding-inline: .85rem; }
       }
       @media (max-width: 480px) {
         .brand { font-size: 1.12rem; letter-spacing: .04em; }
         .brand-logo img { height: 42px; }
-        .nav-links a.cta { padding: .55rem .85rem; font-size: .85rem; }
-        .nav-links a.nav-modalidades { padding: .55rem .7rem; font-size: .85rem; }
-        .nav-inner { min-height: 56px; }
+        .nav-links a { font-size: .8rem; padding: .38rem .5rem; }
+        .nav-links a.cta { padding-inline: .75rem; }
+        .nav-inner { min-height: 0; }
+      }
+      @media (max-width: 380px) {
+        .nav-links a { font-size: .76rem; padding: .35rem .42rem; }
+        .nav-links a.cta { padding-inline: .65rem; }
       }
 
       /* ---------- Hero ---------- */
@@ -593,7 +610,7 @@
           <a href="#sobre">Sobre mim</a>
           <a href="#numeros">Números</a>
           <a href="#videos">Vídeos</a>
-          <a href="#redes">Redes sociais</a>
+          <a class="nav-redes" href="#redes">Redes sociais</a>
           <a class="nav-modalidades" href="#modalidades">Modalidades</a>
           <a class="cta" href="#contato">Contato</a>
         </nav>
